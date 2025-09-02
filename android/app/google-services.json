@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "710422537678",
+    "project_id": "districtbuzz-e2c78",
+    "storage_bucket": "districtbuzz-e2c78.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:710422537678:android:e0086b232a6b1c0bdf379f",
+        "android_client_info": {
+          "package_name": "com.example.districtbuzz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "710422537678-bhi51bemoj7ujuvm1p4aa51vpia9iel9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.districtbuzz",
+            "certificate_hash": "dd0c0a71dac9a7745a9cace995d97c0752e87323"
+          }
+        },
+        {
+          "client_id": "710422537678-3hbbeagkdud0b0rb6l5npfcg7apkig7a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnOsEwwjcfy9J5kkcViVbA94a2XfxHo-I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "710422537678-3hbbeagkdud0b0rb6l5npfcg7apkig7a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
