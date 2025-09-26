@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+
 class AdvertisementPage extends StatefulWidget {
   const AdvertisementPage({super.key});
 
@@ -17,28 +18,50 @@ class _AdvertisementPageState extends State<AdvertisementPage> {
   final TextEditingController addressController = TextEditingController();
 
   BannerAd? _bannerAd;
+  RewardedInterstitialAd? _rewardedInterstitialAd;
 
   @override
   void initState() {
     super.initState();
     _loadBannerAd();
+    _loadRewardedInterstitialAd();
   }
 
+  /// ✅ Load Banner Ad
   void _loadBannerAd() {
     _bannerAd = BannerAd(
-      adUnitId: "ca-app-pub-3940256099942544/6300978111", // ⚡ Replace with real Ad ID later
+      adUnitId: "ca-app-pub-3940256099942544/6300978111", // ⚡ Replace with real Ad ID
       size: AdSize.largeBanner,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) => setState(() {}),
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
-          debugPrint("Ad failed to load: $error");
+          debugPrint("Banner Ad failed to load: $error");
         },
       ),
     )..load();
   }
 
+  /// ✅ Load Rewarded Interstitial Ad (non-skippable)
+  void _loadRewardedInterstitialAd() {
+    RewardedInterstitialAd.load(
+      adUnitId: "ca-app-pub-3940256099942544/5354046379", // ⚡ Replace with real Ad ID
+      request: const AdRequest(),
+      rewardedInterstitialAdLoadCallback: RewardedInterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewardedInterstitialAd = ad;
+          debugPrint("Rewarded Interstitial Ad Loaded ✅");
+        },
+        onAdFailedToLoad: (error) {
+          debugPrint("Rewarded Interstitial Failed to Load: $error");
+          _rewardedInterstitialAd = null;
+        },
+      ),
+    );
+  }
+
+  /// ✅ Save to Firestore and then show ad before success screen
   Future<void> _saveAdvertisement() async {
     if (companyController.text.isEmpty ||
         mobileController.text.isEmpty ||
@@ -59,12 +82,31 @@ class _AdvertisementPageState extends State<AdvertisementPage> {
         "createdAt": Timestamp.now(),
       });
 
-      // ✅ Navigate to SuccessScreen
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const SuccessScreen()),
+      // ✅ Show Rewarded Interstitial Ad if available
+      if (_rewardedInterstitialAd != null) {
+        _rewardedInterstitialAd!.fullScreenContentCallback =
+            FullScreenContentCallback(
+              onAdDismissedFullScreenContent: (ad) {
+                ad.dispose();
+                _loadRewardedInterstitialAd(); // preload next ad
+                _navigateToSuccess();
+              },
+              onAdFailedToShowFullScreenContent: (ad, error) {
+                ad.dispose();
+                _loadRewardedInterstitialAd();
+                _navigateToSuccess();
+              },
+            );
+
+        _rewardedInterstitialAd!.show(
+          onUserEarnedReward: (ad, reward) {
+            debugPrint("User watched the full ad 🎉");
+          },
         );
+        _rewardedInterstitialAd = null;
+      } else {
+        // If ad not ready → go to success directly
+        _navigateToSuccess();
       }
 
       // clear fields
@@ -79,10 +121,20 @@ class _AdvertisementPageState extends State<AdvertisementPage> {
     }
   }
 
+  /// ✅ Navigate to Success Screen
+  void _navigateToSuccess() {
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const SuccessScreen()),
+      );
+    }
+  }
 
   @override
   void dispose() {
     _bannerAd?.dispose();
+    _rewardedInterstitialAd?.dispose();
     companyController.dispose();
     mobileController.dispose();
     emailController.dispose();
@@ -207,7 +259,7 @@ class _AdvertisementPageState extends State<AdvertisementPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 25),
+                const SizedBox(height: 30),
 
                 // Contact Button
                 SizedBox(
